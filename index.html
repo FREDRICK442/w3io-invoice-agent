@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W3.io • Autonomous Invoice Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen pb-20">
+  <div class="max-w-4xl mx-auto px-6 py-12">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-12">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-yellow-400 text-black rounded-xl flex items-center justify-center font-bold text-2xl">W3</div>
+        <div>
+          <h1 class="text-3xl font-bold">Autonomous Invoice Agent</h1>
+          <p class="text-emerald-400 text-sm">Powered by W3.io Composability</p>
+        </div>
+      </div>
+      <div class="text-xs bg-zinc-900 px-4 py-2 rounded-full border border-emerald-500/30">Demo • Test Mode</div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      <!-- Invoice Creation -->
+      <div class="glass border border-zinc-800 rounded-3xl p-8">
+        <h2 class="text-xl font-semibold mb-6 flex items-center gap-3">
+          <i class="fa-solid fa-file-invoice"></i> Create Invoice
+        </h2>
+        
+        <form id="invoiceForm" class="space-y-6">
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Client Name</label>
+            <input type="text" id="client" value="Stake Casino Ltd" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-zinc-400 mb-2">Amount (USDC)</label>
+              <input type="number" id="amount" value="1250" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-sm text-zinc-400 mb-2">Due Date</label>
+              <input type="date" id="due" value="2026-06-05" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-400 mb-2">Description</label>
+            <textarea id="desc" class="w-full bg-zinc-900 border border-zinc-700 rounded-3xl px-5 py-4 h-28 focus:outline-none focus:border-emerald-500">Payment for May 2026 sports betting platform integration services.</textarea>
+          </div>
+          <button type="button" onclick="generateInvoice()" 
+                  class="w-full bg-white text-black font-semibold py-5 rounded-3xl hover:bg-emerald-400 transition-all flex items-center justify-center gap-3">
+            <i class="fa-solid fa-bolt"></i> Generate Invoice + Payment Link
+          </button>
+        </form>
+      </div>
+
+      <!-- Invoice Preview -->
+      <div id="preview" class="hidden glass border border-zinc-800 rounded-3xl p-8">
+        <div class="flex justify-between mb-8">
+          <div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-yellow-400 text-black rounded-2xl flex items-center justify-center font-bold">W3</div>
+              <div class="font-bold text-xl">W3.io Finance</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-emerald-400 font-mono text-sm">INVOICE #W3-20260524</div>
+            <div id="previewDate" class="text-zinc-500 text-sm"></div>
+          </div>
+        </div>
+
+        <div class="border border-dashed border-zinc-700 rounded-3xl p-8 mb-8">
+          <div class="flex justify-between mb-6">
+            <div>
+              <div class="text-zinc-400 text-sm">Bill To</div>
+              <div id="previewClient" class="font-semibold"></div>
+            </div>
+            <div class="text-right">
+              <div class="text-4xl font-bold text-emerald-400" id="previewAmount"></div>
+              <div class="text-sm text-zinc-500">USDC</div>
+            </div>
+          </div>
+          <div id="previewDesc" class="text-zinc-300 leading-relaxed"></div>
+        </div>
+
+        <button onclick="simulatePayment()" 
+                class="w-full bg-emerald-500 hover:bg-emerald-600 py-6 rounded-3xl text-lg font-semibold transition-all">
+          Pay Now with USDC (Test)
+        </button>
+
+        <div class="text-center text-xs text-zinc-500 mt-6">
+          Powered by <span class="text-emerald-400">W3.io Autonomous Settlement</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workflow Steps -->
+    <div id="workflow" class="hidden mt-12">
+      <h3 class="text-center text-lg font-semibold mb-8 text-emerald-400">Autonomous Financial Workflow Triggered</h3>
+      <div class="space-y-4 max-w-md mx-auto">
+        <div class="glass border border-emerald-500/30 rounded-2xl p-5 flex gap-4 items-start">
+          <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">1</div>
+          <div>
+            <div class="font-medium">Invoice Generated &amp; Payment Link Created</div>
+            <div class="text-sm text-zinc-400">Shared via email &amp; W3.io agent</div>
+          </div>
+        </div>
+        <div class="glass border border-emerald-500/30 rounded-2xl p-5 flex gap-4 items-start">
+          <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">2</div>
+          <div>
+            <div class="font-medium">Payment Received (Simulated)</div>
+            <div class="text-sm text-zinc-400">USDC transferred via W3.io rails</div>
+          </div>
+        </div>
+        <div class="glass border border-emerald-500/30 rounded-2xl p-5 flex gap-4 items-start bg-emerald-500/10">
+          <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-black font-bold">3</div>
+          <div>
+            <div class="font-medium text-emerald-400">Autonomous Agent Executed</div>
+            <div class="text-sm text-emerald-400">Settlement confirmed • Funds released • Receipt logged on-chain</div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-10">
+        <button onclick="resetDemo()" 
+                class="text-sm text-zinc-400 hover:text-white underline">Start New Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function generateInvoice() {
+      document.getElementById('preview').classList.remove('hidden');
+      document.getElementById('workflow').classList.add('hidden');
+      
+      const client = document.getElementById('client').value;
+      const amount = document.getElementById('amount').value;
+      const desc = document.getElementById('desc').value;
+      const due = document.getElementById('due').value;
+
+      document.getElementById('previewClient').textContent = client;
+      document.getElementById('previewAmount').textContent = '$' + parseFloat(amount).toLocaleString();
+      document.getElementById('previewDesc').textContent = desc;
+      document.getElementById('previewDate').textContent = 'Due ' + new Date(due).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+    }
+
+    function simulatePayment() {
+      const workflow = document.getElementById('workflow');
+      workflow.classList.remove('hidden');
+      workflow.scrollIntoView({ behavior: "smooth" });
+      
+      // Celebration effect
+      confetti();
+    }
+
+    function resetDemo() {
+      document.getElementById('preview').classList.add('hidden');
+      document.getElementById('workflow').classList.add('hidden');
+    }
+
+    // Simple confetti
+    function confetti() {
+      for (let i = 0; i < 80; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.textContent = '🎉';
+          c.style.position = 'fixed';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.top = '-50px';
+          c.style.fontSize = '20px';
+          c.style.transition = 'all 3s';
+          document.body.appendChild(c);
+          setTimeout(() => { c.style.top = '100vh'; c.style.opacity = '0'; }, 100);
+          setTimeout(() => c.remove(), 4000);
+        }, i * 8);
+      }
+    }
+  </script>
+</body>
+</html>
